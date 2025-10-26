@@ -1,0 +1,53 @@
+server:
+  port: 8001
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: http://localhost:8080
+          predicates:
+            - Path=/users/**
+
+        - id: product-service-lightFM
+          uri: http://localhost:8081/
+          predicates:
+            - Path=/products/lightFM/**
+            - Method=GET
+          filters:
+            - name: JwtAuthenticationFilter
+
+        - id: product-service-all
+          uri: http://localhost:8081
+          predicates:
+            - Path=/products/**
+          filters: []
+
+        - id: rating-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/ratings/**
+            - Method=POST
+          filters:
+            - JwtAuthenticationFilter
+
+        - id: image-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/images/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - "http://localhost:5173"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowed-headers: "*"
+            allow-credentials: true
+jwt:
+  secret: mysecretkeywhichshoul123test2354dbelongenoughforhmac
